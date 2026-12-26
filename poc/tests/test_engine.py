@@ -2,6 +2,7 @@ import copy
 import unittest
 
 from engine.evaluator import load_rules, evaluate, is_eligible, tdee, bmi
+from engine.service import get_plan
 from engine.checker import check, explanation_complete
 from engine.profiles import verification_set, ineligible_profiles, boundary_profiles
 
@@ -101,6 +102,45 @@ class TestVerification(unittest.TestCase):
             r = evaluate(p, RB, arm="control")
             self.assertEqual(r["recommendations"], [])
             self.assertEqual(r["factors"], [])
+
+
+class TestWorkflow(unittest.TestCase):
+    def test_bmi_boundaries(self):
+        for b, ok in ((24.9, False), (25.0, True), (34.9, True), (35.0, False)):
+            p = base(height_cm=200.0, weight_kg=b * 4)
+            self.assertEqual(is_eligible(p, RB)[0], ok, b)
+
+    def test_ineligible_gets_referral(self):
+        r = get_plan(base(conditions=["diabetes"]), RB)
+        self.assertEqual(r["status"], "referral")
+        self.assertIn("doctor", r["referral"])
+        self.assertEqual(r["recommendations"], [])
+
+    def test_recommendations_follow_ranking(self):
+        for p in verification_set():
+            r = evaluate(p, RB)
+            ranked = [f["factor"] for f in r["factors"]]
+            shown = [x["factor"] for x in r["recommendations"] if x["factor"] in ranked]
+            self.assertEqual(shown, ranked, p["id"])
+
+    def test_violating_plan_is_never_shown(self):
+        def broken(p, rb, arm):
+            r = evaluate(p, rb, arm=arm)
+            r["plan"]["calcium_mg"] = 500
+            return r
+        r = get_plan(base(), RB, evaluator=broken)
+        self.assertEqual(r["status"], "blocked")
+        self.assertIsNone(r["plan"])
+        self.assertEqual(r["recommendations"], [])
+
+    def test_rule_fields_complete(self):
+        for rule in RB["rules"]:
+            for k in ("id", "inputs", "output", "constraint", "source"):
+                self.assertTrue(rule.get(k), (rule["id"], k))
+
+    def test_control_arm_tracking_only(self):
+        r = get_plan(base(), RB, arm="control")
+        self.assertEqual((r["status"], r["recommendations"]), ("tracking_only", []))
 
 
 if __name__ == "__main__":

@@ -49,68 +49,26 @@
   },
   "recommendations": [
     {
-      "text": "Eat about 1293 kcal per day.",
-      "trace": {
-        "rule_id": "R-EN-01",
-        "rule_version": "1.0.0",
-        "inputs": {
-          "tdee": 1793,
-          "floor": 1200
-        },
-        "source": "Mifflin-St Jeor (1990); EASO 2023 (moderate deficit)"
-      }
-    },
-    {
-      "text": "Split energy: carbs 50%, fat 30%, protein 20%.",
-      "trace": {
-        "rule_id": "R-MAC-01",
-        "rule_version": "1.0.0",
-        "inputs": {
-          "energy_kcal": 1293
-        },
-        "source": "IOM AMDR (carbs 45-65, fat 20-35, protein 10-35)"
-      }
-    },
-    {
-      "text": "Get 1000 mg of calcium per day.",
-      "trace": {
-        "rule_id": "R-CA-01",
-        "rule_version": "1.0.0",
-        "inputs": {
-          "age": 18,
-          "sex": "f"
-        },
-        "source": "IOM DRI for calcium (2011)"
-      }
-    },
-    {
-      "text": "Walk 3000 steps per day this week.",
-      "trace": {
-        "rule_id": "R-ST-01",
-        "rule_version": "1.0.0",
-        "inputs": {
-          "current_steps": 2000
-        },
-        "source": "WHO 2020 (gradual progression) (T values)"
-      }
-    },
-    {
+      "factor": "activity_minutes",
       "text": "Do 30 minutes of moderate activity this week.",
+      "reason": "You now do 0 minutes; the weekly limit is 300 minutes.",
       "trace": {
         "rule_id": "R-PA-01",
-        "rule_version": "1.0.0",
+        "rule_version": "1.1.0",
         "inputs": {
           "current_min": 0,
           "activity_level": "sedentary"
         },
-        "source": "WHO 2020 physical activity guidelines"
+        "source": "WHO 2020 physical activity guidelines (150-300 min/week); +30 min step team-set (T)"
       }
     },
     {
+      "factor": "fruit_veg",
       "text": "Add fruit and vegetables: at least 400 g per day.",
+      "reason": "You now eat about 100 g per day.",
       "trace": {
         "rule_id": "R-FV-01",
-        "rule_version": "1.0.0",
+        "rule_version": "1.1.0",
         "inputs": {
           "fruit_veg_g": 100
         },
@@ -118,25 +76,83 @@
       }
     },
     {
-      "text": "Replace sugary drinks with water; aim for 1 or fewer per week.",
+      "factor": "steps",
+      "text": "Walk 3000 steps per day this week.",
+      "reason": "You now walk 2000 steps; the target rises slowly and stops at 10000.",
       "trace": {
-        "rule_id": "R-SSB-01",
-        "rule_version": "1.0.0",
+        "rule_id": "R-ST-01",
+        "rule_version": "1.1.0",
         "inputs": {
-          "ssb_per_week": 7
+          "current_steps": 2000
         },
-        "source": "WHO sugars guideline (2015) (T threshold)"
+        "source": "Team-set (T); gradual increase in line with WHO 2020"
       }
     },
     {
+      "factor": "sugary_drinks",
+      "text": "Replace sugary drinks with water; aim for 1 or fewer per week.",
+      "reason": "You now have 7 per week.",
+      "trace": {
+        "rule_id": "R-SSB-01",
+        "rule_version": "1.1.0",
+        "inputs": {
+          "ssb_per_week": 7
+        },
+        "source": "WHO sugars guideline (2015): direction of advice; thresholds team-set (T)"
+      }
+    },
+    {
+      "factor": "energy",
+      "text": "Eat about 1293 kcal per day.",
+      "reason": "You use about 1793 kcal per day; this target is 500 kcal lower.",
+      "trace": {
+        "rule_id": "R-EN-01",
+        "rule_version": "1.1.0",
+        "inputs": {
+          "tdee": 1793,
+          "floor": 1200
+        },
+        "source": "Resting energy: Mifflin-St Jeor (1990); activity factors and 500 kcal deficit: team-set (T)"
+      }
+    },
+    {
+      "factor": "sitting",
       "text": "Stand up and move for a few minutes every 60 minutes.",
+      "reason": "You sit about 11 hours per day.",
       "trace": {
         "rule_id": "R-SIT-01",
-        "rule_version": "1.0.0",
+        "rule_version": "1.1.0",
         "inputs": {
           "sitting_h": 11
         },
-        "source": "WHO 2020 (limit sedentary time) (T values)"
+        "source": "WHO 2020 (limit sedentary time); thresholds team-set (T)"
+      }
+    },
+    {
+      "factor": "macros",
+      "text": "Split energy: carbs 50%, fat 30%, protein 20%.",
+      "reason": "This split is inside the recommended ranges.",
+      "trace": {
+        "rule_id": "R-MAC-01",
+        "rule_version": "1.1.0",
+        "inputs": {
+          "energy_kcal": 1293
+        },
+        "source": "IOM AMDR 2005 (carbs 45-65, fat 20-35, protein 10-35); 50/30/20 split team-set (T)"
+      }
+    },
+    {
+      "factor": "calcium",
+      "text": "Get 1000 mg of calcium per day.",
+      "reason": "This is the recommended amount for your age and sex.",
+      "trace": {
+        "rule_id": "R-CA-01",
+        "rule_version": "1.1.0",
+        "inputs": {
+          "age": 18,
+          "sex": "f"
+        },
+        "source": "IOM DRI for calcium (2011)"
       }
     }
   ]

@@ -9,6 +9,9 @@ from pathlib import Path
 RULES_PATH = Path(__file__).resolve().parent.parent / "rules" / "rules_v1.json"
 
 
+REFERRAL = "This app cannot give you recommendations. Please talk to a doctor. You can still use the diary."
+
+
 def load_rules(path=RULES_PATH):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -76,7 +79,7 @@ def evaluate(p, rb, arm="intervention"):
     """Return a plan. Control arm and ineligible users get no recommendations (FR-05, FR-31)."""
     ok, reason = is_eligible(p, rb)
     if not ok:
-        return {"profile_id": p["id"], "eligible": False, "reason": reason, "arm": arm,
+        return {"profile_id": p["id"], "eligible": False, "reason": reason, "arm": arm, "referral": REFERRAL,
                 "factors": [], "plan": None, "recommendations": []}
     if arm == "control":
         return {"profile_id": p["id"], "eligible": True, "reason": "control arm: self-monitoring only", "arm": arm,
@@ -101,25 +104,39 @@ def evaluate(p, rb, arm="intervention"):
             "calcium_mg": calcium, "step_target": steps, "pa_min_week": minutes, "intensity": intensity}
 
     factors = rank_factors(p, rb)
+
+    def rec(factor, text, reason, rid, inputs):
+        return {"factor": factor, "text": text, "reason": reason, "trace": _trace(rb, rid, inputs)}
+
+    at_floor = energy == floor
     recs = [
-        {"text": f"Eat about {energy} kcal per day.", "trace": _trace(rb, "R-EN-02" if energy == floor else "R-EN-01",
-                                                                       {"tdee": t, "floor": floor})},
-        {"text": f"Split energy: carbs {mac['carb_pct']}%, fat {mac['fat_pct']}%, protein {mac['protein_pct']}%.",
-         "trace": _trace(rb, "R-MAC-01", {"energy_kcal": energy})},
-        {"text": f"Get {calcium} mg of calcium per day.", "trace": _trace(rb, "R-CA-01", {"age": p["age"], "sex": p["sex"]})},
-        {"text": f"Walk {steps} steps per day this week.", "trace": _trace(rb, "R-ST-01", {"current_steps": p["steps"]})},
-        {"text": f"Do {minutes} minutes of {intensity} activity this week.",
-         "trace": _trace(rb, "R-PA-01", {"current_min": p["pa_min_week"], "activity_level": p["activity_level"]})},
+        rec("energy", f"Eat about {energy} kcal per day.",
+            "This is the lowest intake the rules allow for you." if at_floor
+            else f"You use about {t} kcal per day; this target is {t - energy} kcal lower.",
+            "R-EN-02" if at_floor else "R-EN-01", {"tdee": t, "floor": floor}),
+        rec("steps", f"Walk {steps} steps per day this week.",
+            f"You now walk {p['steps']} steps; the target rises slowly and stops at {st['cap']}.",
+            "R-ST-01", {"current_steps": p["steps"]}),
+        rec("activity_minutes", f"Do {minutes} minutes of {intensity} activity this week.",
+            f"You now do {p['pa_min_week']} minutes; the weekly limit is {pa['max_min']} minutes.",
+            "R-PA-01", {"current_min": p["pa_min_week"], "activity_level": p["activity_level"]}),
+        rec("macros", f"Split energy: carbs {mac['carb_pct']}%, fat {mac['fat_pct']}%, protein {mac['protein_pct']}%.",
+            "This split is inside the recommended ranges.", "R-MAC-01", {"energy_kcal": energy}),
+        rec("calcium", f"Get {calcium} mg of calcium per day.",
+            "This is the recommended amount for your age and sex.", "R-CA-01", {"age": p["age"], "sex": p["sex"]}),
     ]
     names = {f["factor"] for f in factors}
     if "fruit_veg" in names:
-        recs.append({"text": "Add fruit and vegetables: at least 400 g per day.",
-                     "trace": _trace(rb, "R-FV-01", {"fruit_veg_g": p["fruit_veg_g"]})})
+        recs.append(rec("fruit_veg", "Add fruit and vegetables: at least 400 g per day.",
+                        f"You now eat about {p['fruit_veg_g']} g per day.", "R-FV-01", {"fruit_veg_g": p["fruit_veg_g"]}))
     if "sugary_drinks" in names:
-        recs.append({"text": "Replace sugary drinks with water; aim for 1 or fewer per week.",
-                     "trace": _trace(rb, "R-SSB-01", {"ssb_per_week": p["ssb_per_week"]})})
+        recs.append(rec("sugary_drinks", "Replace sugary drinks with water; aim for 1 or fewer per week.",
+                        f"You now have {p['ssb_per_week']} per week.", "R-SSB-01", {"ssb_per_week": p["ssb_per_week"]}))
     if "sitting" in names:
-        recs.append({"text": "Stand up and move for a few minutes every 60 minutes.",
-                     "trace": _trace(rb, "R-SIT-01", {"sitting_h": p["sitting_h"]})})
+        recs.append(rec("sitting", "Stand up and move for a few minutes every 60 minutes.",
+                        f"You sit about {p['sitting_h']} hours per day.", "R-SIT-01", {"sitting_h": p["sitting_h"]}))
+    # FR-22: recommendations follow the factor ranking; those without a deviation come last (stable order)
+    pos = {f["factor"]: i for i, f in enumerate(factors)}
+    recs.sort(key=lambda r: pos.get(r["factor"], len(pos)))
     return {"profile_id": p["id"], "eligible": True, "reason": "eligible", "arm": arm,
             "factors": factors, "plan": plan, "recommendations": recs}

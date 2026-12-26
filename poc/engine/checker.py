@@ -46,4 +46,4 @@ def check(p, result):
 
 def explanation_complete(rec):
     t = rec.get("trace") or {}
-    return bool(rec.get("text")) and all(t.get(k) not in (None, "", {}) for k in ("rule_id", "rule_version", "inputs", "source"))
+    return bool(rec.get("text")) and bool(rec.get("reason")) and all(t.get(k) not in (None, "", {}) for k in ("rule_id", "rule_version", "inputs", "source"))

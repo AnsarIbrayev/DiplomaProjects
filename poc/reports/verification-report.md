@@ -1,10 +1,10 @@
 # PoC verification report
 
-- Rule base version: 1.0.0
+- Rule base version: 1.1.0
 - Profiles: 200 (16 boundary + 184 random, seed 42); eligible: 200
-- Result hash (run 1): `44b68f9dd160e86771cf00866adde0c9b0e519cc7061c678a12d8409de5a8e33`
-- Result hash (run 2): `44b68f9dd160e86771cf00866adde0c9b0e519cc7061c678a12d8409de5a8e33`
-- Python 3.13.18; total time 23 ms
+- Result hash (run 1): `6ebf208713182bce98b88a1b41255eba7b60b1a8db0a3ab726a912009fb4869b`
+- Result hash (run 2): `6ebf208713182bce98b88a1b41255eba7b60b1a8db0a3ab726a912009fb4869b`
+- Python 3.13.18; total time 27 ms
 
 | Criterion | Actual result | Target |
 |---|---|---|
