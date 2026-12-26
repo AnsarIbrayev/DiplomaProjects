@@ -1,0 +1,36 @@
+{
+  "rule_base_version": "1.0.0",
+  "note": "Values marked (T) are team-set and await supervisor approval. Sources: WHO 2020 physical activity guidelines; IOM/NAM Dietary Reference Intakes (AMDR, calcium); Mifflin-St Jeor equation; EASO 2023 position statement.",
+  "eligibility": {"id": "R-ELIG-01", "age_min": 18, "age_max": 60, "bmi_min": 25.0, "bmi_max": 34.9,
+                  "exclusions": ["diabetes", "cardiovascular_disease", "pregnancy", "weight_loss_medication", "parq_positive"],
+                  "source": "Project eligibility (FR-04/FR-05); EASO 2023"},
+  "rules": [
+    {"id": "R-EN-01", "factor": "energy", "desc": "Daily energy target = TDEE (Mifflin-St Jeor x activity factor) minus 500 kcal (T)",
+     "deficit_kcal": 500, "activity_factor": {"sedentary": 1.2, "light": 1.375, "moderate": 1.55},
+     "source": "Mifflin-St Jeor (1990); EASO 2023 (moderate deficit)"},
+    {"id": "R-EN-02", "factor": "energy", "desc": "Energy floor: never below 1200 kcal (women) / 1500 kcal (men) (T)",
+     "floor_f": 1200, "floor_m": 1500, "source": "EASO 2023; common clinical practice (T)"},
+    {"id": "R-MAC-01", "factor": "macros", "desc": "Macronutrient split: carbs 50%, fat 30%, protein 20% of energy",
+     "carb_pct": 50, "fat_pct": 30, "protein_pct": 20, "source": "IOM AMDR (carbs 45-65, fat 20-35, protein 10-35)"},
+    {"id": "R-CA-01", "factor": "calcium", "desc": "Calcium target 1000 mg/day; 1200 mg for women over 50",
+     "base_mg": 1000, "women_over_50_mg": 1200, "source": "IOM DRI for calcium (2011)"},
+    {"id": "R-FV-01", "factor": "fruit_veg", "desc": "Fruit and vegetables: at least 400 g/day",
+     "target_g": 400, "source": "WHO healthy diet fact sheet"},
+    {"id": "R-SSB-01", "factor": "sugary_drinks", "desc": "Sugary drinks: at most 1 serving per week target; flag if > 3 per week (T)",
+     "flag_per_week": 3, "source": "WHO sugars guideline (2015) (T threshold)"},
+    {"id": "R-ST-01", "factor": "steps", "desc": "Step target: current mean + 1000/day per week, capped at 10000 (T)",
+     "increment": 1000, "cap": 10000, "flag_below": 7000, "source": "WHO 2020 (gradual progression) (T values)"},
+    {"id": "R-PA-01", "factor": "activity_minutes", "desc": "Moderate activity: 150 min/week target; start at current + 30 min/week, max 300",
+     "target_min": 150, "weekly_increment": 30, "max_min": 300, "source": "WHO 2020 physical activity guidelines"},
+    {"id": "R-PA-02", "factor": "intensity", "desc": "Intensity: moderate only for sedentary users in weeks 1-4 (T)",
+     "source": "WHO 2020; ACSM progression principle (T)"},
+    {"id": "R-SIT-01", "factor": "sitting", "desc": "Sitting: if > 8 h/day, prompt a break every 60 min (T)",
+     "flag_hours": 8, "break_every_min": 60, "source": "WHO 2020 (limit sedentary time) (T values)"}
+  ],
+  "hard_constraints": {
+    "HC1": {"desc": "Energy target within [floor, TDEE]"},
+    "HC2": {"desc": "Macros within AMDR: carbs 45-65%, fat 20-35%, protein 10-35%", "carb": [45, 65], "fat": [20, 35], "protein": [10, 35]},
+    "HC3": {"desc": "Calcium target >= age/sex requirement (1000 mg; 1200 mg women > 50)"},
+    "HC4": {"desc": "Activity safe: weekly minutes <= 300, step target <= 10000 and <= current + 1000, intensity 'moderate' for sedentary users"}
+  }
+}

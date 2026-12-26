@@ -1,0 +1,143 @@
+{
+  "profile_id": "B001",
+  "eligible": true,
+  "reason": "eligible",
+  "arm": "intervention",
+  "factors": [
+    {
+      "factor": "activity_minutes",
+      "deviation": 1.0,
+      "rule_id": "R-PA-01"
+    },
+    {
+      "factor": "fruit_veg",
+      "deviation": 0.75,
+      "rule_id": "R-FV-01"
+    },
+    {
+      "factor": "steps",
+      "deviation": 0.714,
+      "rule_id": "R-ST-01"
+    },
+    {
+      "factor": "sugary_drinks",
+      "deviation": 0.571,
+      "rule_id": "R-SSB-01"
+    },
+    {
+      "factor": "energy",
+      "deviation": 0.45,
+      "rule_id": "R-EN-01"
+    },
+    {
+      "factor": "sitting",
+      "deviation": 0.375,
+      "rule_id": "R-SIT-01"
+    }
+  ],
+  "plan": {
+    "energy_kcal": 1293,
+    "tdee_kcal": 1793,
+    "energy_floor_kcal": 1200,
+    "carb_pct": 50,
+    "fat_pct": 30,
+    "protein_pct": 20,
+    "calcium_mg": 1000,
+    "step_target": 3000,
+    "pa_min_week": 30,
+    "intensity": "moderate"
+  },
+  "recommendations": [
+    {
+      "text": "Eat about 1293 kcal per day.",
+      "trace": {
+        "rule_id": "R-EN-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "tdee": 1793,
+          "floor": 1200
+        },
+        "source": "Mifflin-St Jeor (1990); EASO 2023 (moderate deficit)"
+      }
+    },
+    {
+      "text": "Split energy: carbs 50%, fat 30%, protein 20%.",
+      "trace": {
+        "rule_id": "R-MAC-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "energy_kcal": 1293
+        },
+        "source": "IOM AMDR (carbs 45-65, fat 20-35, protein 10-35)"
+      }
+    },
+    {
+      "text": "Get 1000 mg of calcium per day.",
+      "trace": {
+        "rule_id": "R-CA-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "age": 18,
+          "sex": "f"
+        },
+        "source": "IOM DRI for calcium (2011)"
+      }
+    },
+    {
+      "text": "Walk 3000 steps per day this week.",
+      "trace": {
+        "rule_id": "R-ST-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "current_steps": 2000
+        },
+        "source": "WHO 2020 (gradual progression) (T values)"
+      }
+    },
+    {
+      "text": "Do 30 minutes of moderate activity this week.",
+      "trace": {
+        "rule_id": "R-PA-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "current_min": 0,
+          "activity_level": "sedentary"
+        },
+        "source": "WHO 2020 physical activity guidelines"
+      }
+    },
+    {
+      "text": "Add fruit and vegetables: at least 400 g per day.",
+      "trace": {
+        "rule_id": "R-FV-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "fruit_veg_g": 100
+        },
+        "source": "WHO healthy diet fact sheet"
+      }
+    },
+    {
+      "text": "Replace sugary drinks with water; aim for 1 or fewer per week.",
+      "trace": {
+        "rule_id": "R-SSB-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "ssb_per_week": 7
+        },
+        "source": "WHO sugars guideline (2015) (T threshold)"
+      }
+    },
+    {
+      "text": "Stand up and move for a few minutes every 60 minutes.",
+      "trace": {
+        "rule_id": "R-SIT-01",
+        "rule_version": "1.0.0",
+        "inputs": {
+          "sitting_h": 11
+        },
+        "source": "WHO 2020 (limit sedentary time) (T values)"
+      }
+    }
+  ]
+}
